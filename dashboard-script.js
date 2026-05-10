@@ -3,7 +3,7 @@
 // Personalized user dashboard with itinerary, hotels, reviews
 // =====================================================
 
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'http://localhost:3000/api';
 
 // State
 let currentUser = null;
@@ -11,10 +11,28 @@ let currentDestination = null;
 let selectedHotelForBooking = null;
 let userRating = 0;
 
+// ==================== API HELPERS ====================
+function getAuthToken() {
+    return localStorage.getItem('token') || localStorage.getItem('voyago_token');
+}
+
+function getStoredUser() {
+    return localStorage.getItem('user') || localStorage.getItem('voyago_user');
+}
+
+function logRequest(url, options) {
+    const method = options?.method || 'GET';
+    const body = options?.body || null;
+    console.log('[API Request]', method, url);
+    if (body) {
+        console.log('[API Request Body]', body);
+    }
+}
+
 // ==================== AUTHENTICATION ====================
 function checkAuthentication() {
-    const token = localStorage.getItem('token');
-    const userStr = localStorage.getItem('user');
+    const token = getAuthToken();
+    const userStr = getStoredUser();
     
     if (!token) {
         window.location.href = 'auth.html?mode=login';
@@ -22,7 +40,7 @@ function checkAuthentication() {
     }
     
     try {
-        currentUser = JSON.parse(userStr);
+        currentUser = userStr ? JSON.parse(userStr) : null;
         const userName = document.getElementById('userName');
         if (userName && currentUser) {
             userName.textContent = currentUser.full_name || currentUser.email || 'Traveler';
@@ -30,8 +48,17 @@ function checkAuthentication() {
     } catch (e) {
         console.error('Failed to parse user data');
     }
+
+    updateNavbarHomeLink(!!token);
     
     return true;
+}
+
+function updateNavbarHomeLink(isLoggedIn) {
+    const homeLink = document.querySelector('.nav-menu a.nav-link');
+    if (!homeLink) return;
+
+    homeLink.setAttribute('href', isLoggedIn ? 'app/home/' : 'index.html');
 }
 
 // ==================== LOGOUT ====================
@@ -42,7 +69,7 @@ function setupLogout() {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
             sessionStorage.clear();
-            window.location.href = 'index.html';
+            window.location.href = '/';
         });
     }
 }
@@ -58,8 +85,14 @@ async function loadCurrentDestination() {
     }
     
     try {
-        const response = await fetch(`${API_BASE_URL}/destinations/${destId}`);
-        if (!response.ok) throw new Error('Failed to fetch destination');
+        const url = `${API_BASE_URL}/destinations/${destId}`;
+        logRequest(url);
+        const response = await fetch(url);
+        if (!response.ok) {
+            const errorData = await response.text();
+            console.error('API Error:', errorData);
+            throw new Error('Request failed');
+        }
         
         currentDestination = await response.json();
         renderCurrentDestination();
@@ -108,8 +141,9 @@ async function saveSearchHistory(destinationId) {
     if (!currentUser) return;
     
     try {
-        const token = localStorage.getItem('token');
-        await fetch(`${API_BASE_URL}/dashboard/search-history`, {
+        const token = getAuthToken();
+        const url = `${API_BASE_URL}/dashboard/search-history`;
+        const options = {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -119,7 +153,14 @@ async function saveSearchHistory(destinationId) {
                 user_id: currentUser.id,
                 destination_id: destinationId 
             })
-        });
+        };
+        logRequest(url, options);
+        const response = await fetch(url, options);
+        if (!response.ok) {
+            const errorData = await response.text();
+            console.error('API Error:', errorData);
+            throw new Error('Request failed');
+        }
     } catch (error) {
         console.error('Error saving search history:', error);
     }
@@ -129,12 +170,19 @@ async function loadSearchHistory() {
     if (!currentUser) return;
     
     try {
-        const token = localStorage.getItem('token');
-        const response = await fetch(`${API_BASE_URL}/dashboard/search-history/${currentUser.id}`, {
+        const token = getAuthToken();
+        const url = `${API_BASE_URL}/dashboard/search-history/${currentUser.id}`;
+        const options = {
             headers: { 'Authorization': `Bearer ${token}` }
-        });
+        };
+        logRequest(url, options);
+        const response = await fetch(url, options);
         
-        if (!response.ok) throw new Error('Failed to fetch history');
+        if (!response.ok) {
+            const errorData = await response.text();
+            console.error('API Error:', errorData);
+            throw new Error('Request failed');
+        }
         
         const history = await response.json();
         renderSearchHistory(history);
@@ -169,84 +217,74 @@ function renderSearchHistory(history) {
 async function loadTouristSpots() {
     if (!currentDestination) return;
     
+    const container = document.getElementById('itineraryContainer');
+    
     try {
-        const response = await fetch(`${API_BASE_URL}/spots/${currentDestination.id}`);
-        if (!response.ok) throw new Error('Failed to fetch spots');
+        // Show loading state
+        container.innerHTML = '<div class="loading-spinner"><p>Generating your personalized itinerary...</p></div>';
         
-        let spots = await response.json();
+        // Fetch structured itinerary from backend
+        const itineraryUrl = `${API_BASE_URL}/dashboard/itinerary/${currentDestination.id}`;
+        logRequest(itineraryUrl);
         
-        // Check if we have ratings data for spots
-        const token = localStorage.getItem('token');
-        const ratingsResponse = await fetch(`${API_BASE_URL}/dashboard/spot-ratings/${currentDestination.id}`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        }).catch(() => null);
-        
-        let spotRatings = {};
-        if (ratingsResponse && ratingsResponse.ok) {
-            const ratings = await ratingsResponse.json();
-            spotRatings = ratings.reduce((acc, r) => {
-                acc[r.spot_id] = r.avg_rating;
-                return acc;
-            }, {});
+        const response = await fetch(itineraryUrl);
+        if (!response.ok) {
+            const errorData = await response.text();
+            console.error('API Error:', errorData);
+            throw new Error('Request failed');
         }
         
-        // Assign ratings to spots
-        spots = spots.map(spot => ({
-            ...spot,
-            avg_rating: spotRatings[spot.id] || Math.random() * 2 + 3 // Default 3-5 if no rating
-        }));
+        const data = await response.json();
         
-        // Sort by rating (higher first) then shuffle within rating tiers
-        spots.sort((a, b) => b.avg_rating - a.avg_rating);
+        if (!data.success) {
+            container.innerHTML = '<p class="empty-state">No tourist attractions available for this destination. Please check back later.</p>';
+            return;
+        }
         
-        // Generate personalized itinerary
-        generatePersonalizedItinerary(spots);
+        // Render professional itinerary
+        renderStructuredItinerary(container, data.destination, data.itinerary);
         
     } catch (error) {
-        console.error('Error loading tourist spots:', error);
-        document.getElementById('itineraryContainer').innerHTML = 
-            '<p class="error-state">Failed to generate itinerary.</p>';
+        console.error('Error loading itinerary:', error);
+        container.innerHTML = '<p class="error-state">Unable to generate itinerary at this moment. Please try again.</p>';
     }
 }
 
-function generatePersonalizedItinerary(spots) {
-    const container = document.getElementById('itineraryContainer');
-    
-    if (!spots || spots.length === 0) {
-        container.innerHTML = '<p class="empty-state">No tourist spots available for this destination.</p>';
-        return;
-    }
-    
-    // Time slots with smart allocation
-    const timeSlots = [
-        { time: '9:00 AM', label: 'Morning Start', icon: '🌅' },
-        { time: '12:00 PM', label: 'Lunch Break', icon: '🍽️' },
-        { time: '3:00 PM', label: 'Afternoon Adventure', icon: '🎯' },
-        { time: '6:00 PM', label: 'Evening Experience', icon: '🌆' }
-    ];
-    
-    // Create shuffled copy for randomization
-    const shuffledSpots = [...spots].sort(() => 0.5 - Math.random());
-    
-    // Take top spots (max 4 for itinerary)
-    const selectedSpots = shuffledSpots.slice(0, Math.min(4, shuffledSpots.length));
-    
-    container.innerHTML = selectedSpots.map((spot, index) => {
-        const slot = timeSlots[index] || timeSlots[3];
-        return `
-            <div class="itinerary-item">
-                <div class="time-badge">${slot.icon} ${slot.time}</div>
-                <div class="itinerary-content">
-                    <h4 class="itinerary-title">${spot.name}</h4>
-                    <p class="itinerary-category">${spot.category || 'Attraction'}</p>
-                    <p class="itinerary-desc">${spot.description || ''}</p>
-                    <div class="itinerary-rating">
-                        ⭐ ${spot.avg_rating.toFixed(1)} (Popular choice)
+function renderStructuredItinerary(container, destinationName, itineraryData) {
+    const html = `
+        <div class="itinerary-wrapper">
+            ${itineraryData.map(dayPlan => `
+                <div class="itinerary-day-section">
+                    <div class="day-header">
+                        <h3 class="day-title">📅 ${dayPlan.date}</h3>
+                    </div>
+                    
+                    <div class="day-schedule">
+                        ${dayPlan.schedule.map((activity, idx) => `
+                            <div class="schedule-item">
+                                <div class="schedule-time-container">
+                                    <span class="schedule-time">${activity.time}</span>
+                                    <div class="schedule-connector${idx === dayPlan.schedule.length - 1 ? ' last' : ''}"></div>
+                                </div>
+                                
+                                <div class="schedule-content">
+                                    <div class="activity-header">
+                                        <h4 class="activity-place">${activity.place}</h4>
+                                        <span class="activity-category">${activity.category}</span>
+                                    </div>
+                                    
+                                    <p class="activity-description">${activity.description}</p>
+                                    <span class="activity-duration">⏱️ ${activity.duration}</span>
+                                </div>
+                            </div>
+                        `).join('')}
                     </div>
                 </div>
-            </div>
-        `;
-    }).join('');
+            `).join('')}
+        </div>
+    `;
+    
+    container.innerHTML = html;
 }
 
 // ==================== SMART HOTEL RECOMMENDATIONS ====================
@@ -254,8 +292,14 @@ async function loadHotels() {
     if (!currentDestination) return;
     
     try {
-        const response = await fetch(`${API_BASE_URL}/hotels/${currentDestination.id}`);
-        if (!response.ok) throw new Error('Failed to fetch hotels');
+        const url = `${API_BASE_URL}/hotels/${currentDestination.id}`;
+        logRequest(url);
+        const response = await fetch(url);
+        if (!response.ok) {
+            const errorData = await response.text();
+            console.error('API Error:', errorData);
+            throw new Error('Request failed');
+        }
         
         let hotels = await response.json();
         
@@ -321,7 +365,14 @@ async function calculateBudget() {
     if (!currentDestination) return;
     
     try {
-        const response = await fetch(`${API_BASE_URL}/hotels/${currentDestination.id}`);
+        const url = `${API_BASE_URL}/hotels/${currentDestination.id}`;
+        logRequest(url);
+        const response = await fetch(url);
+        if (!response.ok) {
+            const errorData = await response.text();
+            console.error('API Error:', errorData);
+            throw new Error('Request failed');
+        }
         const hotels = await response.json();
         
         const avgHotelPrice = hotels.length > 0 
@@ -435,8 +486,9 @@ async function confirmBooking() {
     const amount = nights * selectedHotelForBooking.price;
     
     try {
-        const token = localStorage.getItem('token');
-        const response = await fetch(`${API_BASE_URL}/dashboard/bookings`, {
+        const token = getAuthToken();
+        const url = `${API_BASE_URL}/dashboard/bookings`;
+        const options = {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -450,9 +502,15 @@ async function confirmBooking() {
                 num_guests: numGuests,
                 amount: amount
             })
-        });
+        };
+        logRequest(url, options);
+        const response = await fetch(url, options);
         
-        if (!response.ok) throw new Error('Booking failed');
+        if (!response.ok) {
+            const errorData = await response.text();
+            console.error('API Error:', errorData);
+            throw new Error('Request failed');
+        }
         
         alert('✅ Booking confirmed successfully!');
         closeBookingModal();
@@ -473,12 +531,19 @@ async function loadBookings() {
     if (!currentUser) return;
     
     try {
-        const token = localStorage.getItem('token');
-        const response = await fetch(`${API_BASE_URL}/dashboard/bookings/${currentUser.id}`, {
+        const token = getAuthToken();
+        const url = `${API_BASE_URL}/dashboard/bookings/${currentUser.id}`;
+        const options = {
             headers: { 'Authorization': `Bearer ${token}` }
-        });
+        };
+        logRequest(url, options);
+        const response = await fetch(url, options);
         
-        if (!response.ok) throw new Error('Failed to fetch bookings');
+        if (!response.ok) {
+            const errorData = await response.text();
+            console.error('API Error:', errorData);
+            throw new Error('Request failed');
+        }
         
         const bookings = await response.json();
         renderBookings(bookings);
@@ -549,8 +614,9 @@ function setupReviewForm() {
         }
         
         try {
-            const token = localStorage.getItem('token');
-            const response = await fetch(`${API_BASE_URL}/dashboard/reviews`, {
+            const token = getAuthToken();
+            const url = `${API_BASE_URL}/dashboard/reviews`;
+            const options = {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -562,9 +628,15 @@ function setupReviewForm() {
                     review_text: reviewText,
                     rating: userRating
                 })
-            });
+            };
+            logRequest(url, options);
+            const response = await fetch(url, options);
             
-            if (!response.ok) throw new Error('Failed to submit review');
+            if (!response.ok) {
+                const errorData = await response.text();
+                console.error('API Error:', errorData);
+                throw new Error('Request failed');
+            }
             
             alert('✅ Thank you! Your review helps other travelers.');
             

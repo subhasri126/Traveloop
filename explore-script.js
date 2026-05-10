@@ -4,7 +4,7 @@
 // =====================================================
 
 // API Configuration
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'http://localhost:3000/api';
 
 // State management (Simulating useState)
 let destinations = [];
@@ -38,8 +38,8 @@ const fetchDestinations = async (params = {}) => {
     try {
         const queryParams = new URLSearchParams(params);
         const url = queryParams.toString()
-            ? `http://localhost:5000/api/destinations?${queryParams.toString()}`
-            : "http://localhost:5000/api/destinations";
+            ? `http://localhost:3000/api/destinations?${queryParams.toString()}`
+            : "http://localhost:3000/api/destinations";
 
         console.log('Fetching destinations from:', url);
 
@@ -104,11 +104,11 @@ function renderDestinations() {
         card.className = 'destination-card';
 
         // Construct styles and attributes based on data
-        const continent = (destination.continent || 'other').toLowerCase();
-        const category = (destination.category || 'other').toLowerCase();
-        const budget = getBudgetCategory(destination.price_starting);
+        const state = (destination.state || 'India').toLowerCase().replace(/\s+/g, '-');
+        const category = (destination.category || 'other').toLowerCase().replace(/\s+/g, '-');
+        const budget = getBudgetCategory(destination.average_budget || destination.price_starting);
 
-        card.setAttribute('data-region', mapContinentToRegion(continent));
+        card.setAttribute('data-state', state);
         card.setAttribute('data-budget', budget);
         card.setAttribute('data-type', category);
 
@@ -118,13 +118,13 @@ function renderDestinations() {
         const badgeHTML = badge ? `<div class="destination-badge">${badge}</div>` : '';
 
         card.innerHTML = `
-            <div class="destination-image" style="background-image: url('${destination.image_url}');">
+            <div class="destination-image" style="background-image: url('${destination.image_url}'), linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);">
                 ${badgeHTML}
-                <img src="${destination.image_url}" alt="${destination.name}" style="display: none;" onerror="this.parentElement.style.backgroundImage = 'url(https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1200&q=80)';">
+                <img src="${destination.image_url}" alt="${destination.name}" style="display: none;" onerror="this.parentElement.style.backgroundImage = 'linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%)';">
             </div>
             <div class="destination-content">
                 <div class="destination-header">
-                    <h3 class="destination-name">${destination.name}, ${destination.country}</h3>
+                    <h3 class="destination-name">${destination.name}, ${destination.state || 'India'}</h3>
                     <div class="destination-rating">
                         <span class="rating-star">⭐</span>
                         <span class="rating-value">${Number(destination.rating || 0).toFixed(1)}</span>
@@ -134,7 +134,7 @@ function renderDestinations() {
                 <div class="destination-footer">
                     <div class="destination-price">
                         <span class="price-label">From</span>
-                        <span class="price-value">$${formatPrice(destination.price_starting || 0)}</span>
+                        <span class="price-value">₹${formatPrice(destination.average_budget || destination.price_starting || 0)}</span>
                     </div>
                     <button class="destination-btn" data-id="${destination.id}">View Details</button>
                 </div>
@@ -212,7 +212,7 @@ function showLoadingState() {
 // =====================================================
 function debounce(func, delay) {
     let timeoutId;
-    return function(...args) {
+    return function (...args) {
         clearTimeout(timeoutId);
         timeoutId = setTimeout(() => func(...args), delay);
     };
@@ -224,11 +224,11 @@ function debounce(func, delay) {
 function setupAdvancedSearch() {
     const searchInput = document.getElementById('advancedSearchInput');
     const suggestionsBox = document.getElementById('searchSuggestions');
-    
+
     if (!searchInput) return;
 
     // Debounced search handler (300ms delay for professional feel)
-    const handleAdvancedSearch = debounce(function(value) {
+    const handleAdvancedSearch = debounce(function (value) {
         if (value.trim() === '') {
             suggestionsBox.style.display = 'none';
             return;
@@ -252,9 +252,9 @@ function setupAdvancedSearch() {
     }, 300);
 
     // Input event listener
-    searchInput.addEventListener('input', function(e) {
+    searchInput.addEventListener('input', function (e) {
         const value = e.target.value;
-        
+
         if (value.trim() === '') {
             suggestionsBox.style.display = 'none';
             fetchDestinations(); // Reset to all destinations
@@ -269,7 +269,7 @@ function setupAdvancedSearch() {
     });
 
     // Clear search on focus if needed
-    searchInput.addEventListener('focus', function() {
+    searchInput.addEventListener('focus', function () {
         // Optional: Show all destinations on focus if empty
         if (this.value.trim() === '') {
             suggestionsBox.style.display = 'none';
@@ -277,20 +277,20 @@ function setupAdvancedSearch() {
     });
 
     // Close suggestions when clicking outside
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         if (!e.target.closest('.advanced-search-container')) {
             suggestionsBox.style.display = 'none';
         }
     });
 
     // Handle Enter key
-    searchInput.addEventListener('keypress', function(e) {
+    searchInput.addEventListener('keypress', function (e) {
         if (e.key === 'Enter') {
             e.preventDefault();
             const destinationFilter = document.getElementById('destinationFilter');
             const budgetFilter = document.getElementById('budgetFilter');
             const typeFilter = document.getElementById('typeFilter');
-            
+
             filterDestinationsWithParams(
                 destinationFilter,
                 budgetFilter,
@@ -331,20 +331,9 @@ function setupFilters() {
 
 // Filter logic interacting with API
 async function filterDestinationsWithParams(destinationFilter, budgetFilter, typeFilter, searchTerm = '') {
-    const selectedRegion = destinationFilter ? destinationFilter.value.toLowerCase() : '';
+    const selectedState = destinationFilter ? destinationFilter.value : '';
     const selectedBudget = budgetFilter ? budgetFilter.value.toLowerCase() : '';
-    const selectedType = typeFilter ? typeFilter.value.toLowerCase() : '';
-
-    const categoryMap = {
-        'city': 'City', 'beach': 'Beach', 'cultural': 'Cultural',
-        'adventure': 'Mountain', 'mountain': 'Mountain',
-        'nature': 'Nature', 'island': 'Island', 'desert': 'Desert'
-    };
-    const continentMap = {
-        'europe': 'Europe', 'asia': 'Asia',
-        'americas': 'North America',
-        'africa': 'Africa', 'oceania': 'Oceania'
-    };
+    const selectedType = typeFilter ? typeFilter.value : '';
 
     const params = {};
 
@@ -353,21 +342,24 @@ async function filterDestinationsWithParams(destinationFilter, budgetFilter, typ
         params.search = searchTerm;
     }
 
-    if (selectedType && categoryMap[selectedType]) {
-        params.category = categoryMap[selectedType];
+    // Pass category directly (values match database)
+    if (selectedType) {
+        params.category = selectedType;
     }
 
-    if (selectedRegion && continentMap[selectedRegion]) {
-        params.continent = continentMap[selectedRegion];
+    // Pass state directly for Indian states
+    if (selectedState) {
+        params.state = selectedState;
     }
 
+    // Budget filters - adjusted for Indian Rupees
     if (selectedBudget === 'budget') {
-        params.maxPrice = 1000;
+        params.maxPrice = 3000;
     } else if (selectedBudget === 'moderate') {
-        params.minPrice = 1000;
-        params.maxPrice = 2000;
+        params.minPrice = 3000;
+        params.maxPrice = 6000;
     } else if (selectedBudget === 'luxury') {
-        params.minPrice = 2000;
+        params.minPrice = 6000;
     }
 
     try {
@@ -433,22 +425,20 @@ function setupCardObservers() {
 }
 
 // Helpers
-function mapContinentToRegion(continent) {
-    const map = {
-        'europe': 'europe', 'asia': 'asia', 'north america': 'americas',
-        'south america': 'americas', 'africa': 'africa', 'oceania': 'oceania'
-    };
-    return map[continent.toLowerCase()] || 'other';
+function mapStateToRegion(state) {
+    // For backward compatibility with data attributes
+    return state ? state.toLowerCase().replace(/\s+/g, '-') : 'india';
 }
 
 function getBudgetCategory(price) {
-    if (price < 1000) return 'budget';
-    if (price < 1500) return 'moderate';
+    // Budget categories in Indian Rupees
+    if (price < 3000) return 'budget';
+    if (price < 6000) return 'moderate';
     return 'luxury';
 }
 
 function formatPrice(price) {
-    return parseFloat(price).toLocaleString('en-US', {
+    return parseFloat(price).toLocaleString('en-IN', {
         minimumFractionDigits: 0,
         maximumFractionDigits: 0
     });

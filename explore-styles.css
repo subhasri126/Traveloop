@@ -5,8 +5,8 @@
 
 /* Explore Hero Section */
 .explore-hero {
-    height: 60vh;
-    min-height: 500px;
+    height: min(70vh, 56.25vw);
+    min-height: 520px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -14,6 +14,7 @@
     position: relative;
     z-index: 1;
     overflow: hidden;
+    padding: 0;
 }
 
 .explore-hero-bg {
@@ -45,6 +46,25 @@
     max-width: 800px;
     padding: 20px;
     animation: fadeInUp 1s ease-out;
+}
+
+.destinations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+}
+
+.destination-card {
+    overflow: hidden;
+    border-radius: 18px;
+}
+
+.destination-image {
+    transition: transform 0.4s ease;
+}
+
+.destination-card:hover .destination-image {
+    transform: scale(1.05);
 }
 
 .explore-hero-title {

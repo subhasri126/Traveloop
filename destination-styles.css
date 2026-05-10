@@ -1,11 +1,12 @@
 .destination-hero {
     position: relative;
-    height: 60vh;
-    min-height: 420px;
+    height: min(70vh, 56.25vw);
+    min-height: 520px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    padding: 0;
 }
 
 .destination-hero-bg {
@@ -129,6 +130,31 @@
     flex-wrap: wrap;
 }
 
+.detail-tabs {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+}
+
+.detail-tabs a {
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(74, 144, 226, 0.25);
+    color: #2C3E50;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    background: #ffffff;
+}
+
+.detail-tabs a:hover {
+    background: rgba(74, 144, 226, 0.12);
+    border-color: rgba(74, 144, 226, 0.4);
+}
+
 .btn {
     padding: 12px 32px;
     border: none;
@@ -197,6 +223,72 @@
 
 .explore-block {
     margin-bottom: 50px;
+}
+
+.itinerary-container {
+    display: grid;
+    gap: 20px;
+}
+
+.itinerary-day {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.day-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.day-number {
+    background: rgba(74, 144, 226, 0.12);
+    color: #2F6FBF;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.day-activities {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 16px;
+    position: relative;
+}
+
+.day-activities::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: rgba(74, 144, 226, 0.4);
+}
+
+.day-activities li {
+    position: relative;
+    padding: 8px 0 8px 16px;
+    color: #2C3E50;
+    font-size: 14px;
+}
+
+.day-activities li::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 14px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4A90E2;
 }
 
 .section-title {

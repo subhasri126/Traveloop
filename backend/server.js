@@ -7,6 +7,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const path = require('path');
 require('dotenv').config();
 
 const { testConnection, closePool } = require('./config/database');
@@ -26,12 +27,28 @@ const app = express();
 // =====================================================
 
 // Security headers
-app.use(helmet());
+// Security headers with customized CSP
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            defaultSrc: ["'self'"],
+            imgSrc: ["'self'", "data:", "https:"],
+            scriptSrc: ["'self'", "'unsafe-inline'"],
+            styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+            fontSrc: ["'self'", "https://fonts.gstatic.com"],
+            connectSrc: ["'self'", "http://localhost:3000", "http://127.0.0.1:3000"]
+        }
+    }
+}));
 
 // CORS configuration - Allow frontend origin and local file previews
 const allowedOrigins = [
     "http://localhost:5173",
-    "http://127.0.0.1:5500"
+    "http://127.0.0.1:5500",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000"
 ];
 app.use(cors({
     origin: (origin, callback) => {
@@ -47,6 +64,9 @@ app.use(cors({
 // Body parser
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Serve static files from the root directory (Frontend)
+app.use(express.static(path.join(__dirname, '../')));
 
 // Rate limiting
 const limiter = rateLimit({
@@ -130,6 +150,20 @@ app.use('/api/spots', touristSpotsRoutes);
 
 // Dashboard routes
 app.use('/api/dashboard', dashboardRoutes);
+console.log('✅ Dashboard routes enabled at /api/dashboard');
+
+// SPA Catch-all Route: Serve index.html for any unknown route that is NOT an API route
+app.get('*', (req, res, next) => {
+    if (req.url.startsWith('/api')) {
+        return next();
+    }
+    const indexPath = path.join(__dirname, '../index.html');
+    res.sendFile(indexPath, (err) => {
+        if (err) {
+            next(); // Fallback to 404 if index.html is missing
+        }
+    });
+});
 
 // 404 handler
 app.use(notFound);
@@ -141,7 +175,7 @@ app.use(errorHandler);
 // SERVER INITIALIZATION
 // =====================================================
 
-const PORT = 5000;
+const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
     try {
@@ -175,7 +209,7 @@ const startServer = async () => {
             console.log(`🌐 Server URL: http://localhost:${PORT}`);
             console.log(`📡 API Endpoint: http://localhost:${PORT}/api`);
             console.log(`💾 Database: ${process.env.DB_NAME}`);
-            console.log(`🔓 CORS Enabled: http://localhost:5173`);
+            console.log(`🔓 CORS Enabled: http://localhost:5173, http://localhost:3000`);
             console.log('═'.repeat(60));
             console.log('\n📋 Available Endpoints:');
             console.log('   GET  /api/test               - Test connectivity');
@@ -186,7 +220,7 @@ const startServer = async () => {
             console.log('   POST /api/auth/login         - Login user');
             console.log('═'.repeat(60));
             console.log('\n✅ Server is ready to accept connections!');
-            console.log('   Frontend should connect to: http://localhost:' + PORT + '\n');
+            console.log('   Frontend is served at: http://localhost:' + PORT + '\n');
         });
 
         // Graceful shutdown

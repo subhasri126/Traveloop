@@ -8,7 +8,7 @@ const AUTH_CONFIG = {
     OTP_DURATION: 300, // 5 minutes in seconds
     RESEND_COOLDOWN: 30, // 30 seconds
     MIN_PASSWORD_LENGTH: 8,
-    API_ENDPOINT: 'http://localhost:5000/api/auth', // Connected to Backend
+    API_ENDPOINT: 'http://localhost:3000/api/auth', // Connected to Backend
 };
 
 // ==================== STATE MANAGEMENT ====================
@@ -171,11 +171,12 @@ async function handleLogin(e) {
 
         // Redirect after delay
         setTimeout(() => {
-            window.location.href = 'dashboard.html';
+            window.location.href = 'app/home/';
         }, 2000);
 
     } catch (error) {
         console.error('Login error:', error);
+        console.log(error);
         showFormError('loginEmail', error.message);
         setButtonLoading(submitBtn, false);
     }
@@ -362,7 +363,7 @@ async function handleOtpVerification(e) {
 
         // Redirect after delay
         setTimeout(() => {
-            window.location.href = 'dashboard.html';
+            window.location.href = 'app/home/';
         }, 2000);
 
     } catch (error) {
@@ -469,7 +470,10 @@ function updatePasswordStrength() {
 
 // ==================== VALIDATION ====================
 function validateEmailFormat(email) {
+    // Relaxed email validation to catch common typos but allow valid formats
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // Also allow simple localhost emails for dev testing if really needed, though backend might block it
+    if (email.endsWith('@localhost')) return true;
     return emailRegex.test(email);
 }
 
@@ -690,6 +694,7 @@ function setupNavbar() {
             });
         });
     }
+
 }
 
 console.log('✅ Voyago Authentication System Initialized');

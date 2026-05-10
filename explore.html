@@ -41,11 +41,11 @@
 
     <!-- Explore Hero Section -->
     <section class="explore-hero">
-        <div class="explore-hero-bg" style="background-image: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1920&q=80');"></div>
+        <div class="explore-hero-bg" style="background-image: url('https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1920&q=80');"></div>
         <div class="explore-hero-overlay"></div>
         <div class="explore-hero-content">
-            <h1 class="explore-hero-title">Explore Destinations</h1>
-            <p class="explore-hero-subtitle">Discover breathtaking places around the world</p>
+            <h1 class="explore-hero-title">Explore India</h1>
+            <p class="explore-hero-subtitle">Discover breathtaking destinations across Incredible India</p>
         </div>
         <div class="hero-divider">
             <svg viewBox="0 0 1440 100" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
@@ -64,7 +64,7 @@
                         type="text"
                         class="advanced-search-input"
                         id="advancedSearchInput"
-                        placeholder="Search destinations by name, country..."
+                        placeholder="Search destinations by name or state..."
                         autocomplete="off"
                     />
                     <div class="search-highlight"></div>
@@ -79,14 +79,21 @@
         <div class="container">
             <div class="search-filter-container">
                 <div class="filter-box">
-                    <div class="filter-icon">🌍</div>
+                    <div class="filter-icon">📍</div>
                     <select class="filter-select" id="destinationFilter">
-                        <option value="">All Destinations</option>
-                        <option value="europe">Europe</option>
-                        <option value="asia">Asia</option>
-                        <option value="americas">Americas</option>
-                        <option value="africa">Africa</option>
-                        <option value="oceania">Oceania</option>
+                        <option value="">All States</option>
+                        <option value="Tamil Nadu">Tamil Nadu</option>
+                        <option value="Kerala">Kerala</option>
+                        <option value="Karnataka">Karnataka</option>
+                        <option value="Goa">Goa</option>
+                        <option value="Rajasthan">Rajasthan</option>
+                        <option value="Himachal Pradesh">Himachal Pradesh</option>
+                        <option value="Uttarakhand">Uttarakhand</option>
+                        <option value="Jammu & Kashmir">Jammu & Kashmir</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                        <option value="West Bengal">West Bengal</option>
+                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                        <option value="Assam">Assam</option>
                     </select>
                 </div>
 
@@ -94,9 +101,9 @@
                     <div class="filter-icon">💰</div>
                     <select class="filter-select" id="budgetFilter">
                         <option value="">All Budgets</option>
-                        <option value="budget">Budget Friendly</option>
-                        <option value="moderate">Moderate</option>
-                        <option value="luxury">Luxury</option>
+                        <option value="budget">Budget (Under ₹3,000)</option>
+                        <option value="moderate">Moderate (₹3,000-₹6,000)</option>
+                        <option value="luxury">Luxury (Above ₹6,000)</option>
                     </select>
                 </div>
 
@@ -104,11 +111,12 @@
                     <div class="filter-icon">🏖️</div>
                     <select class="filter-select" id="typeFilter">
                         <option value="">All Types</option>
-                        <option value="beach">Beach</option>
-                        <option value="mountain">Mountain</option>
-                        <option value="city">City</option>
-                        <option value="cultural">Cultural</option>
-                        <option value="adventure">Adventure</option>
+                        <option value="Beach">Beach</option>
+                        <option value="Hill Station">Hill Station</option>
+                        <option value="Heritage">Heritage</option>
+                        <option value="Nature">Nature</option>
+                        <option value="City">City</option>
+                        <option value="Spiritual">Spiritual</option>
                     </select>
                 </div>
 
@@ -124,287 +132,7 @@
     <section class="destinations-section">
         <div class="container">
             <div class="destinations-grid" id="destinationsGrid">
-                <!-- Destination Card 1 -->
-                <div class="destination-card" data-region="europe" data-budget="luxury" data-type="city">
-                    <div class="destination-image" style="background-image: url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80');">
-                        <div class="destination-badge">Popular</div>
-                    </div>
-                    <div class="destination-content">
-                        <div class="destination-header">
-                            <h3 class="destination-name">Paris, France</h3>
-                            <div class="destination-rating">
-                                <span class="rating-star">⭐</span>
-                                <span class="rating-value">4.9</span>
-                            </div>
-                        </div>
-                        <p class="destination-description">The City of Light awaits with iconic landmarks, world-class museums, and romantic Seine river views.</p>
-                        <div class="destination-footer">
-                            <div class="destination-price">
-                                <span class="price-label">From</span>
-                                <span class="price-value">$1,299</span>
-                            </div>
-                            <button class="destination-btn">View Details</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Destination Card 2 -->
-                <div class="destination-card" data-region="asia" data-budget="moderate" data-type="cultural">
-                    <div class="destination-image" style="background-image: url('https://images.unsplash.com/photo-1528164344705-47542687000d?w=600&q=80');">
-                        <div class="destination-badge">Trending</div>
-                    </div>
-                    <div class="destination-content">
-                        <div class="destination-header">
-                            <h3 class="destination-name">Kyoto, Japan</h3>
-                            <div class="destination-rating">
-                                <span class="rating-star">⭐</span>
-                                <span class="rating-value">4.8</span>
-                            </div>
-                        </div>
-                        <p class="destination-description">Ancient temples, traditional gardens, and authentic geisha culture create an unforgettable experience.</p>
-                        <div class="destination-footer">
-                            <div class="destination-price">
-                                <span class="price-label">From</span>
-                                <span class="price-value">$999</span>
-                            </div>
-                            <button class="destination-btn">View Details</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Destination Card 3 -->
-                <div class="destination-card" data-region="europe" data-budget="moderate" data-type="beach">
-                    <div class="destination-image" style="background-image: url('https://images.unsplash.com/photo-1513581166391-887a96ddeafd?w=600&q=80');">
-                    </div>
-                    <div class="destination-content">
-                        <div class="destination-header">
-                            <h3 class="destination-name">Santorini, Greece</h3>
-                            <div class="destination-rating">
-                                <span class="rating-star">⭐</span>
-                                <span class="rating-value">4.9</span>
-                            </div>
-                        </div>
-                        <p class="destination-description">Stunning sunsets, white-washed buildings, and crystal-clear Aegean waters make this island paradise unforgettable.</p>
-                        <div class="destination-footer">
-                            <div class="destination-price">
-                                <span class="price-label">From</span>
-                                <span class="price-value">$1,099</span>
-                            </div>
-                            <button class="destination-btn">View Details</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Destination Card 4 -->
-                <div class="destination-card" data-region="asia" data-budget="budget" data-type="beach">
-                    <div class="destination-image" style="background-image: url('https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=600&q=80');">
-                        <div class="destination-badge">Best Value</div>
-                    </div>
-                    <div class="destination-content">
-                        <div class="destination-header">
-                            <h3 class="destination-name">Bali, Indonesia</h3>
-                            <div class="destination-rating">
-                                <span class="rating-star">⭐</span>
-                                <span class="rating-value">4.7</span>
-                            </div>
-                        </div>
-                        <p class="destination-description">Tropical paradise with pristine beaches, lush rice terraces, ancient temples, and vibrant local culture.</p>
-                        <div class="destination-footer">
-                            <div class="destination-price">
-                                <span class="price-label">From</span>
-                                <span class="price-value">$699</span>
-                            </div>
-                            <button class="destination-btn">View Details</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Destination Card 5 -->
-                <div class="destination-card" data-region="americas" data-budget="moderate" data-type="city">
-                    <div class="destination-image" style="background-image: url('https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600&q=80');">
-                    </div>
-                    <div class="destination-content">
-                        <div class="destination-header">
-                            <h3 class="destination-name">New York, USA</h3>
-                            <div class="destination-rating">
-                                <span class="rating-star">⭐</span>
-                                <span class="rating-value">4.8</span>
-                            </div>
-                        </div>
-                        <p class="destination-description">The city that never sleeps offers world-famous attractions, diverse culture, and endless entertainment.</p>
-                        <div class="destination-footer">
-                            <div class="destination-price">
-                                <span class="price-label">From</span>
-                                <span class="price-value">$899</span>
-                            </div>
-                            <button class="destination-btn">View Details</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Destination Card 6 -->
-                <div class="destination-card" data-region="europe" data-budget="luxury" data-type="cultural">
-                    <div class="destination-image" style="background-image: url('https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=600&q=80');">
-                        <div class="destination-badge">Premium</div>
-                    </div>
-                    <div class="destination-content">
-                        <div class="destination-header">
-                            <h3 class="destination-name">Rome, Italy</h3>
-                            <div class="destination-rating">
-                                <span class="rating-star">⭐</span>
-                                <span class="rating-value">4.9</span>
-                            </div>
-                        </div>
-                        <p class="destination-description">Ancient history comes alive with the Colosseum, Vatican City, and authentic Italian cuisine at every corner.</p>
-                        <div class="destination-footer">
-                            <div class="destination-price">
-                                <span class="price-label">From</span>
-                                <span class="price-value">$1,199</span>
-                            </div>
-                            <button class="destination-btn">View Details</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Destination Card 7 -->
-                <div class="destination-card" data-region="asia" data-budget="moderate" data-type="city">
-                    <div class="destination-image" style="background-image: url('https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=600&q=80');">
-                    </div>
-                    <div class="destination-content">
-                        <div class="destination-header">
-                            <h3 class="destination-name">Dubai, UAE</h3>
-                            <div class="destination-rating">
-                                <span class="rating-star">⭐</span>
-                                <span class="rating-value">4.8</span>
-                            </div>
-                        </div>
-                        <p class="destination-description">Ultra-modern architecture, luxury shopping, desert safaris, and world-class hospitality in this futuristic city.</p>
-                        <div class="destination-footer">
-                            <div class="destination-price">
-                                <span class="price-label">From</span>
-                                <span class="price-value">$1,099</span>
-                            </div>
-                            <button class="destination-btn">View Details</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Destination Card 8 -->
-                <div class="destination-card" data-region="oceania" data-budget="luxury" data-type="beach">
-                    <div class="destination-image" style="background-image: url('https://images.unsplash.com/photo-1624487267580-f48bc03dbc0e?w=600&q=80');">
-                    </div>
-                    <div class="destination-content">
-                        <div class="destination-header">
-                            <h3 class="destination-name">Maldives</h3>
-                            <div class="destination-rating">
-                                <span class="rating-star">⭐</span>
-                                <span class="rating-value">5.0</span>
-                            </div>
-                        </div>
-                        <p class="destination-description">Paradise on earth with overwater bungalows, crystal waters, vibrant coral reefs, and ultimate luxury.</p>
-                        <div class="destination-footer">
-                            <div class="destination-price">
-                                <span class="price-label">From</span>
-                                <span class="price-value">$2,499</span>
-                            </div>
-                            <button class="destination-btn">View Details</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Destination Card 9 -->
-                <div class="destination-card" data-region="americas" data-budget="budget" data-type="adventure">
-                    <div class="destination-image" style="background-image: url('https://images.unsplash.com/photo-1587595431973-160d0d94add1?w=600&q=80');">
-                        <div class="destination-badge">Adventure</div>
-                    </div>
-                    <div class="destination-content">
-                        <div class="destination-header">
-                            <h3 class="destination-name">Machu Picchu, Peru</h3>
-                            <div class="destination-rating">
-                                <span class="rating-star">⭐</span>
-                                <span class="rating-value">4.9</span>
-                            </div>
-                        </div>
-                        <p class="destination-description">Ancient Incan citadel perched high in the Andes, offering breathtaking views and rich historical significance.</p>
-                        <div class="destination-footer">
-                            <div class="destination-price">
-                                <span class="price-label">From</span>
-                                <span class="price-value">$799</span>
-                            </div>
-                            <button class="destination-btn">View Details</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Destination Card 10 -->
-                <div class="destination-card" data-region="africa" data-budget="luxury" data-type="adventure">
-                    <div class="destination-image" style="background-image: url('https://images.unsplash.com/photo-1516426122078-c23e76319801?w=600&q=80');">
-                    </div>
-                    <div class="destination-content">
-                        <div class="destination-header">
-                            <h3 class="destination-name">Safari in Kenya</h3>
-                            <div class="destination-rating">
-                                <span class="rating-star">⭐</span>
-                                <span class="rating-value">4.8</span>
-                            </div>
-                        </div>
-                        <p class="destination-description">Experience wildlife in their natural habitat, witness the Great Migration, and explore stunning national parks.</p>
-                        <div class="destination-footer">
-                            <div class="destination-price">
-                                <span class="price-label">From</span>
-                                <span class="price-value">$1,799</span>
-                            </div>
-                            <button class="destination-btn">View Details</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Destination Card 11 -->
-                <div class="destination-card" data-region="europe" data-budget="moderate" data-type="mountain">
-                    <div class="destination-image" style="background-image: url('https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600&q=80');">
-                    </div>
-                    <div class="destination-content">
-                        <div class="destination-header">
-                            <h3 class="destination-name">Swiss Alps</h3>
-                            <div class="destination-rating">
-                                <span class="rating-star">⭐</span>
-                                <span class="rating-value">4.9</span>
-                            </div>
-                        </div>
-                        <p class="destination-description">Majestic mountains, pristine lakes, charming villages, and world-class skiing in breathtaking Alpine scenery.</p>
-                        <div class="destination-footer">
-                            <div class="destination-price">
-                                <span class="price-label">From</span>
-                                <span class="price-value">$1,399</span>
-                            </div>
-                            <button class="destination-btn">View Details</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Destination Card 12 -->
-                <div class="destination-card" data-region="asia" data-budget="budget" data-type="cultural">
-                    <div class="destination-image" style="background-image: url('https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=600&q=80');">
-                        <div class="destination-badge">Hidden Gem</div>
-                    </div>
-                    <div class="destination-content">
-                        <div class="destination-header">
-                            <h3 class="destination-name">Angkor Wat, Cambodia</h3>
-                            <div class="destination-rating">
-                                <span class="rating-star">⭐</span>
-                                <span class="rating-value">4.7</span>
-                            </div>
-                        </div>
-                        <p class="destination-description">Explore the largest religious monument in the world with stunning temple complexes and ancient Khmer architecture.</p>
-                        <div class="destination-footer">
-                            <div class="destination-price">
-                                <span class="price-label">From</span>
-                                <span class="price-value">$599</span>
-                            </div>
-                            <button class="destination-btn">View Details</button>
-                        </div>
-                    </div>
-                </div>
+                <!-- Destination cards will be loaded dynamically from API -->
             </div>
         </div>
     </section>
@@ -413,47 +141,47 @@
     <section class="featured-collection-section">
         <div class="container">
             <h2 class="section-title">Featured Collections</h2>
-            <p class="section-subtitle">Curated experiences for every type of traveler</p>
+            <p class="section-subtitle">Curated experiences across Incredible India</p>
             
             <div class="featured-scroll-container">
                 <div class="featured-scroll">
                     <div class="featured-item">
-                        <div class="featured-image" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80');"></div>
+                        <div class="featured-image" style="background-image: url('https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=600&q=80');"></div>
                         <div class="featured-overlay">
                             <h3 class="featured-title">Beach Escapes</h3>
-                            <p class="featured-desc">15 Destinations</p>
+                            <p class="featured-desc">Goa & Coastal India</p>
                         </div>
                     </div>
 
                     <div class="featured-item">
-                        <div class="featured-image" style="background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80');"></div>
+                        <div class="featured-image" style="background-image: url('https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=600&q=80');"></div>
                         <div class="featured-overlay">
-                            <h3 class="featured-title">Mountain Adventures</h3>
-                            <p class="featured-desc">12 Destinations</p>
+                            <h3 class="featured-title">Hill Stations</h3>
+                            <p class="featured-desc">Himalayan Retreats</p>
                         </div>
                     </div>
 
                     <div class="featured-item">
-                        <div class="featured-image" style="background-image: url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&q=80');"></div>
+                        <div class="featured-image" style="background-image: url('https://images.unsplash.com/photo-1564507592333-c60657eea523?w=600&q=80');"></div>
                         <div class="featured-overlay">
-                            <h3 class="featured-title">City Vibes</h3>
-                            <p class="featured-desc">20 Destinations</p>
+                            <h3 class="featured-title">Heritage Sites</h3>
+                            <p class="featured-desc">Royal Rajasthan</p>
                         </div>
                     </div>
 
                     <div class="featured-item">
-                        <div class="featured-image" style="background-image: url('https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80');"></div>
+                        <div class="featured-image" style="background-image: url('https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=600&q=80');"></div>
                         <div class="featured-overlay">
-                            <h3 class="featured-title">Cultural Heritage</h3>
-                            <p class="featured-desc">18 Destinations</p>
+                            <h3 class="featured-title">Spiritual Journeys</h3>
+                            <p class="featured-desc">Sacred Destinations</p>
                         </div>
                     </div>
 
                     <div class="featured-item">
-                        <div class="featured-image" style="background-image: url('https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=600&q=80');"></div>
+                        <div class="featured-image" style="background-image: url('https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=600&q=80');"></div>
                         <div class="featured-overlay">
-                            <h3 class="featured-title">Romantic Getaways</h3>
-                            <p class="featured-desc">10 Destinations</p>
+                            <h3 class="featured-title">Nature Escapes</h3>
+                            <p class="featured-desc">Kerala Backwaters</p>
                         </div>
                     </div>
                 </div>

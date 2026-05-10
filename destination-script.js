@@ -3,7 +3,7 @@
 // Fetch and render destination details by ID
 // =====================================================
 
-const API_BASE_URL = "http://localhost:5000/api";
+const API_BASE_URL = "http://localhost:3000/api";
 
 function getDestinationId() {
     const params = new URLSearchParams(window.location.search);
@@ -44,9 +44,9 @@ function renderDestination(destination) {
     const descEl = document.getElementById("destinationDescription");
 
     if (nameEl) nameEl.textContent = destination.name || "Destination";
-    if (countryEl) countryEl.textContent = destination.country || "";
+    if (countryEl) countryEl.textContent = destination.state || destination.country || "India";
     if (ratingEl) ratingEl.textContent = Number(destination.rating || 0).toFixed(1);
-    if (priceEl) priceEl.textContent = `$${formatPrice(destination.price_starting)}`;
+    if (priceEl) priceEl.textContent = `₹${formatPrice(destination.average_budget || destination.price_starting)}`;
     if (descEl) descEl.textContent = destination.description || "";
 
     if (destination.image_url) {
@@ -59,9 +59,9 @@ function renderDestination(destination) {
     const continentEl = document.getElementById("destinationContinent");
     const ratingFullEl = document.getElementById("destinationRatingFull");
 
-    if (locationEl) locationEl.textContent = `${destination.name}, ${destination.country}`;
+    if (locationEl) locationEl.textContent = `${destination.name}, ${destination.state || destination.country || 'India'}`;
     if (categoryEl) categoryEl.textContent = destination.category || "—";
-    if (continentEl) continentEl.textContent = destination.continent || "—";
+    if (continentEl) continentEl.textContent = destination.state || "India";
     if (ratingFullEl) ratingFullEl.textContent = Number(destination.rating || 0).toFixed(1);
 
     // Update page title
@@ -109,14 +109,14 @@ function toggleExploreSections() {
     if (!token) {
         // User not logged in - store destination ID and redirect to login
         sessionStorage.setItem('selectedDestinationId', destinationId);
-        sessionStorage.setItem('redirectAfterLogin', 'dashboard.html');
+        sessionStorage.setItem('redirectAfterLogin', 'app/home/');
         window.location.href = "auth.html?mode=login";
         return;
     }
     
     // User is logged in - redirect to dashboard with destination ID
     sessionStorage.setItem('selectedDestinationId', destinationId);
-    window.location.href = "dashboard.html";
+    window.location.href = "app/home/";
 }
 
 async function fetchDestination() {

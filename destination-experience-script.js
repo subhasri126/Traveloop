@@ -3,7 +3,7 @@
 // Display hotels, tourist spots, itinerary, and transport suggestions
 // =====================================================
 
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'http://localhost:3000/api';
 
 // State
 let currentDestination = null;
@@ -32,7 +32,7 @@ function checkAuthentication() {
         logoutBtn.addEventListener('click', () => {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
-            window.location.href = 'index.html';
+            window.location.href = '/';
         });
     }
 

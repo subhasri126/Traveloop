@@ -5,6 +5,22 @@ let currentSlide = 4;
 const slides = document.querySelectorAll('.hero-slide');
 const heroCategories = document.querySelectorAll('.hero-category');
 
+// Preload check for hero images
+slides.forEach(slide => {
+    const bgImage = slide.style.backgroundImage;
+    if (bgImage) {
+        const urlMatch = bgImage.match(/url\(['"]?(.*?)['"]?\)/);
+        if (urlMatch && urlMatch[1]) {
+            const img = new Image();
+            img.src = urlMatch[1];
+            img.onerror = () => {
+                // If image fails, set a nice gradient
+                slide.style.backgroundImage = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            };
+        }
+    }
+});
+
 function showSlide(index) {
     slides.forEach((slide, i) => {
         slide.classList.remove('active');
@@ -21,7 +37,7 @@ if (slides.length > 0) {
 
 // Add hover event listeners to category elements
 heroCategories.forEach(category => {
-    category.addEventListener('mouseenter', function() {
+    category.addEventListener('mouseenter', function () {
         const imageIndex = parseInt(this.getAttribute('data-image'));
         currentSlide = imageIndex;
         showSlide(imageIndex);
@@ -35,14 +51,14 @@ let destinationsMap = {}; // Store name -> id mapping
 
 async function fetchDestinationsForNav() {
     try {
-        const response = await fetch('http://localhost:5000/api/destinations');
+        const response = await fetch('http://localhost:3000/api/destinations');
         if (!response.ok) throw new Error('Failed to fetch');
-        
+
         const destinations = await response.json();
         destinations.forEach(dest => {
             destinationsMap[dest.name.toLowerCase()] = dest.id;
         });
-        
+
         setupFeaturedDestinationClicks();
         setupPopularDestinationClicks();
     } catch (error) {
@@ -173,16 +189,19 @@ if (searchBtn && searchInput) {
 }
 
 // ============================================
-// CTA BUTTON INTERACTIONS
-// ============================================
-const ctaBtn = document.querySelector('.cta-btn');
-if (ctaBtn) {
-    ctaBtn.addEventListener('click', () => {
-        // Scroll to hero section
-        document.querySelector('.hero').scrollIntoView({ behavior: 'smooth' });
-        setTimeout(() => {
-            alert('Welcome to Voyago! Start exploring amazing destinations around the world.');
-        }, 500);
+// CTA BUTTON// Promo Card Animation
+const promoCard = document.querySelector('.promo-card');
+const promoCta = document.querySelector('.promo-card .hero-cta');
+
+if (promoCta) {
+    promoCta.addEventListener('mouseenter', () => {
+        promoCard.style.transform = 'translateY(-5px)';
+        promoCard.style.boxShadow = '0 12px 30px rgba(0, 0, 0, 0.2)';
+    });
+
+    promoCta.addEventListener('mouseleave', () => {
+        promoCard.style.transform = 'translateY(0)';
+        promoCard.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.15)';
     });
 }
 
@@ -222,30 +241,30 @@ document.addEventListener('DOMContentLoaded', () => {
             heroContent.style.opacity = '1';
         }
     }, 100);
-    
+
     // Staggered animation for feature cards
     const featureCards = document.querySelectorAll('.feature-card');
     featureCards.forEach((card, index) => {
         card.style.transitionDelay = `${index * 0.1}s`;
     });
-    
+
     // Staggered animation for destination cards
     const destCards = document.querySelectorAll('.destination-card');
     destCards.forEach((card, index) => {
         card.style.transitionDelay = `${index * 0.15}s`;
     });
-    
+
     // Add hover glow effect to buttons
     const buttons = document.querySelectorAll('button, .nav-link');
     buttons.forEach(btn => {
-        btn.addEventListener('mouseenter', function() {
+        btn.addEventListener('mouseenter', function () {
             this.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
         });
     });
 
     // Initialize 3D Circular Carousel
     initCircularCarousel();
-    
+
     // Fetch destinations and setup navigation for featured/popular cards
     fetchDestinationsForNav();
 });
@@ -253,18 +272,40 @@ document.addEventListener('DOMContentLoaded', () => {
 // ============================================
 // 3D CIRCULAR SCROLLING CAROUSEL
 // ============================================
+// Helper to handle background image errors
+function handleBackgroundImageError(element, fallbackGradient) {
+    const bgImage = element.style.backgroundImage;
+    if (bgImage) {
+        const urlMatch = bgImage.match(/url\(['"]?(.*?)['"]?\)/);
+        if (urlMatch && urlMatch[1]) {
+            const img = new Image();
+            img.src = urlMatch[1];
+            img.onerror = () => {
+                element.style.backgroundImage = fallbackGradient || 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)';
+            };
+        }
+    }
+}
+
+// Carousel Functionality
 function initCircularCarousel() {
-    const carousel = document.getElementById('circularCarousel');
+    const carousel = document.querySelector('.circular-carousel');
     const cards = document.querySelectorAll('.carousel-card');
+    const cardImages = document.querySelectorAll('.carousel-card-img');
     const prevBtn = document.getElementById('carouselPrev');
     const nextBtn = document.getElementById('carouselNext');
-    
+
+    // Check images
+    cardImages.forEach(imgDiv => {
+        handleBackgroundImageError(imgDiv, 'linear-gradient(to top, #30cfd0 0%, #330867 100%)');
+    });
+
     if (!carousel || cards.length === 0) return;
 
     const totalCards = cards.length;
     const angleStep = 360 / totalCards;
     const radius = 280; // Significantly reduced for subtle, minimal depth
-    
+
     let currentRotation = 0;
     let targetRotation = 0;
     let isAutoRotating = true;
@@ -281,22 +322,22 @@ function initCircularCarousel() {
         } else {
             carousel.style.transition = 'none';
         }
-        
+
         carousel.style.transform = `rotateY(${currentRotation}deg)`;
-        
+
         // Update each card's position and appearance
         cards.forEach((card, index) => {
             const angle = angleStep * index;
             const cardRotation = currentRotation + angle;
             const normalizedRotation = ((cardRotation % 360) + 360) % 360;
-            
+
             // Calculate if card is front-facing
             const isFrontFacing = normalizedRotation > 320 || normalizedRotation < 40;
             const isNearFront = normalizedRotation > 280 || normalizedRotation < 80;
-            
+
             // Apply transformations
             card.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
-            
+
             // Apply scale and opacity based on position - very subtle
             if (isFrontFacing) {
                 card.style.opacity = '1';
@@ -328,7 +369,7 @@ function initCircularCarousel() {
     // Auto-rotation function - slowed down to 58 seconds
     function startAutoRotation() {
         if (autoRotateTimer) clearInterval(autoRotateTimer);
-        
+
         autoRotateTimer = setInterval(() => {
             if (isAutoRotating) {
                 targetRotation -= angleStep;
@@ -345,7 +386,7 @@ function initCircularCarousel() {
     // Resume auto-rotation after inactivity
     function scheduleAutoResume() {
         if (inactivityTimer) clearTimeout(inactivityTimer);
-        
+
         inactivityTimer = setTimeout(() => {
             isAutoRotating = true;
         }, 4000); // Resume after 4 seconds of inactivity
@@ -369,7 +410,7 @@ function initCircularCarousel() {
 
     window.addEventListener('mousemove', (e) => {
         if (!isDragging) return;
-        
+
         const deltaX = e.clientX - startX;
         const rotationDelta = deltaX * 0.25; // Reduced sensitivity for smoother control
         targetRotation = startRotation + rotationDelta;
@@ -379,18 +420,18 @@ function initCircularCarousel() {
         if (isDragging) {
             isDragging = false;
             carousel.classList.remove('dragging');
-            
+
             // Snap to nearest card
             const snapRotation = Math.round(targetRotation / angleStep) * angleStep;
             targetRotation = snapRotation;
-            
+
             scheduleAutoResume();
         }
     });
 
     // Touch controls for mobile
     let startTouchX = 0;
-    
+
     carousel.addEventListener('touchstart', (e) => {
         startTouchX = e.touches[0].clientX;
         startRotation = targetRotation;
@@ -414,10 +455,10 @@ function initCircularCarousel() {
     carousel.addEventListener('wheel', (e) => {
         e.preventDefault();
         stopAutoRotation();
-        
+
         const delta = Math.sign(e.deltaY);
         targetRotation += delta * angleStep * 0.4;
-        
+
         scheduleAutoResume();
     }, { passive: false });
 
@@ -425,7 +466,7 @@ function initCircularCarousel() {
     if (prevBtn) {
         prevBtn.addEventListener('click', () => rotateTo(1));
     }
-    
+
     if (nextBtn) {
         nextBtn.addEventListener('click', () => rotateTo(-1));
     }
